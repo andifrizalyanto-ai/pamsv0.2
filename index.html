@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b6fa4">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Pembayaran Air PAMSIMAS</title>
+<style>
+:root{--b:#0b6fa4;--bg:#f2f6f9;--c:#fff;--t:#17252e;--l:#d5dfe6}
+@media(prefers-color-scheme:dark){:root{--bg:#10181d;--c:#18232a;--t:#e8f0f4;--l:#2c3b44}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:70px}
+header{background:var(--b);color:#fff;padding:14px 16px;font-weight:700;font-size:17px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid var(--l);z-index:5}
+nav button{flex:1;padding:12px 2px;border:0;background:none;color:var(--t);font-size:12px}
+nav button.on{color:var(--b);font-weight:700;border-top:3px solid var(--b)}
+main{padding:12px;max-width:640px;margin:auto}section{display:none}section.on{display:block}
+.card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;margin:8px 0 3px;opacity:.85}
+input,select{width:100%;padding:10px;border:1px solid var(--l);border-radius:8px;background:var(--bg);color:var(--t);font-size:15px}
+button.p:disabled{background:#6b7c86;opacity:.65}button.p.bb:not(:disabled){background:#c2410c}button.p.bg:not(:disabled){background:#1a7f37}button.p{background:var(--b);color:#fff;border:0;border-radius:8px;padding:11px 14px;font-size:15px;margin-top:10px;width:100%}
+button.s{background:none;border:1px solid var(--b);color:var(--b);border-radius:6px;padding:5px 8px;font-size:12px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.it{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--l)}
+.big{font-size:18px;font-weight:700;color:var(--b)}
+#sw{overflow:auto;text-align:center}
+#struk{display:inline-block;text-align:left;background:#fff;color:#000;padding:8px;font:12px monospace;border:1px dashed #888;width:58mm}
+#struk h3{margin:0;text-align:center;font-size:15px}
+#struk .sub{text-align:center;font-size:11px;margin:2px 0 4px}
+#struk hr{border:0;border-top:1px dashed #000;margin:5px 0}
+#struk table{width:100%;border-collapse:collapse}#struk td{padding:2px 0;vertical-align:top}
+#struk td:nth-child(1){width:38%}#struk td:nth-child(2){width:5%}
+#struk .r{text-align:right;width:auto}#struk .sub{text-align:center;font-size:11px}#struk hr{border:0;border-top:1px dashed #000;margin:6px 0}#struk .ft{text-align:center;font-size:11px;font-weight:700;margin-top:4px}#struk .tt td{border-top:1px solid #000;border-bottom:1px solid #000;font-weight:700;padding:4px 0}
+#struk .ket{font-size:11px;padding-left:8px}#struk .nw{white-space:nowrap}#struk .sp td{height:1.3em}
+#struk .nt{text-align:center;font-size:11px;font-style:italic;margin-top:2px}
+@media print{body{background:#fff;padding:0}header,nav,main>section>*:not(#sw),.noprint{display:none!important}
+main{padding:0;max-width:none}section{display:none!important}section#t-struk{display:block!important}
+#struk{border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header>💧 Pembayaran Air PAMSIMAS</header>
+<main>
+<section id="t-pel" class="on">
+ <div class="card"><b>Tambah / Ubah Pelanggan</b>
+  <label><b>Nomor ID Pelanggan</b></label><input id="pid" inputmode="numeric">
+  <label><b>Nama Pelanggan</b></label><input id="pnama">
+  <label><b>Angka meter awal (kubik bulan sebelumnya)</b></label><input id="pawal" type="number" min="0" step="any" value="0">
+  <button class="p" onclick="simpanPel()">Simpan Pelanggan</button></div>
+ <div class="card"><label><b>Cari Pelanggan</b></label><input id="cari" placeholder="Cari ID / nama…" oninput="listPel()"><div id="lp"></div></div>
+</section>
+<section id="t-tag">
+ <div class="card">
+  <label><b>Cari pelanggan (ketik ID atau nama)</b></label><input id="tcari" type="search" placeholder="Ketik ID / nama…" oninput="isiSel()" autocomplete="off"><div id="tcnt" style="font-size:12px;opacity:.7;margin:3px 0"></div>
+  <label><b>Pelanggan</b></label><select id="tp" onchange="hit()"></select>
+  <div class="row"><div><label><b>Bulan pemakaian</b></label><input id="tb" type="month" onchange="cekBulanPakai()"></div>
+  <div id="ttw"><label><b>Tanggal pembayaran</b></label><input id="ttd" type="text" readonly><input id="tt" type="hidden"></div></div>
+  <div id="tbi" style="font-size:12px;opacity:.75;margin:3px 0"></div>
+  <div class="row"><div><label><b>Meter awal (kubik)</b></label><input id="ta" readonly></div>
+  <div><label><b>Meter bulan ini (kubik)</b></label><input id="tk" type="number" min="0" step="any" oninput="hit()"></div></div>
+  <div id="tdw" style="display:none"><label><b>Diskon kubik gratis (m³) - default dari pengaturan, bisa diubah</b></label><input id="td" type="number" min="0" step="any" oninput="hit()"></div>
+  <div id="tdnw" style="display:none"><label><b>Denda (Rp) - otomatis sesuai keterlambatan, bisa diubah manual</b></label><input id="tdn" type="number" min="0" oninput="dnManual=1;hit()"><div id="tdinfo" style="font-size:12px;opacity:.75;margin-top:3px"></div></div>
+  <label><b>Nama petugas penagih</b></label><input id="tpet">
+  <div id="pv" style="margin-top:10px"></div>
+  <div class="row"><button class="p bb" id="bsb" onclick="simpanTag(false)">⏳ Belum Bayar</button><button class="p bg" id="bss" onclick="klikSudahBayar()">✔ Sudah Bayar</button></div></div>
+</section>
+<section id="t-rek">
+ <div class="card"><div class="row"><div><label><b>Bulan Penagihan</b></label><select id="fbl" onchange="listRek()"><option value="">Semua bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div><div><label><b>Tahun Penagihan</b></label><select id="fth" onchange="listRek()"></select></div></div>
+  <label><b>Status</b></label><select id="fst" onchange="listRek()"><option value="">Semua status</option><option value="1">Sudah bayar</option><option value="0">Belum bayar</option></select>
+  <button class="p" onclick="ekspor()">📥 Simpan Rekapan ke Excel</button>
+  <div id="rs" style="margin-top:8px"></div><div id="lr"></div></div>
+</section>
+<section id="t-set">
+ <div class="card"><b>Pengaturan</b>
+  <label><b>Nama KP SPAMS</b></label><input id="skp">
+  <label><b>Tarif</b></label><select id="starif" onchange="toggleTarifUI()"><option value="tetap">Tarif tetap</option><option value="progresif">Tarif progresif</option></select>
+  <div id="w-tetap">
+   <label><b>Besaran tarif per kubik (Rp)</b></label><input id="sh" type="number" min="0">
+  </div>
+  <div id="w-progresif" style="display:none">
+   <label><b>Harga tarif progresif</b></label>
+   <small style="display:block;opacity:.75;margin-top:4px">Setiap tingkat (termasuk tingkat pertama) dapat diatur manual mulai dari 0 atau angka tertentu. Contoh: Dari 0 sampai 10 = Rp 1.500; Dari 11 sampai 20 = Rp 2.000; Dari 21 sampai kosong = Rp 2.500. Kubik di bawah batas awal tingkat pertama (jika > 0) tidak dikenai biaya.</small>
+   <div id="tl" style="margin-top:8px"></div><button class="s" onclick="addTier()">+ Tambah tingkat</button>
+  </div>
+  <label><b>Biaya beban (Rp)</b></label><input id="sb" type="number" min="0">
+  <label><b>Nama petugas penagih (default)</b></label><input id="sp">
+  <hr><b>Diskon (kubik gratis)</b>
+  <label><b>Status diskon</b></label><select id="sdo"><option value="0">Nonaktif</option><option value="1">Aktif</option></select>
+  <label><b>Default kubik gratis (m³) - bisa diubah manual saat membuat tagihan</b></label><input id="sd" type="number" min="0" step="any">
+  <hr><b>Denda</b>
+  <label><b>Status denda</b></label><select id="sdno"><option value="0">Nonaktif</option><option value="1">Aktif</option></select>
+  <label><b>Tanggal jatuh tempo (tanggal ke-, di bulan setelah bulan pemakaian)</b></label><input id="sjt" type="number" min="1" max="31">
+  <label><b>Cara hitung denda</b></label><select id="sdm"><option value="tetap">Tetap (sekali bila terlambat)</option><option value="hari">Per hari keterlambatan</option><option value="bulan">Per bulan keterlambatan</option></select>
+  <label><b>Nominal denda (Rp) - tetap / per hari / per bulan sesuai pilihan di atas</b></label><input id="sdn" type="number" min="0">
+  <small style="display:block;opacity:.75;margin-top:6px">Keterlambatan dihitung dari tanggal jatuh tempo sampai tanggal pembayaran. Per bulan: tiap 30 hari dihitung 1 bulan (dibulatkan ke atas). Nilai denda di menu Tagihan bisa diubah manual.</small>
+  <hr><div class="row"><div><label><b>Lebar kertas (mm)</b></label><input id="sw1" type="number" min="30"></div>
+  <div><label><b>Tinggi kertas (mm, 0 = otomatis)</b></label><input id="sh1" type="number" min="0"></div></div>
+  <hr><label><b>Catatan</b></label><input id="sn">
+  <button class="p" onclick="simpanSet()">Simpan Pengaturan</button></div>
+</section>
+<section id="t-struk">
+ <div class="card noprint"><button class="p" style="margin:0" onclick="cetak()">🖨️ Cetak / Simpan PDF</button><button class="p" onclick="cetakBT()">📶 Cetak ke Printer Bluetooth</button><button class="s" style="width:100%;margin-top:10px;padding:9px" onclick="go(kembali)">← Kembali</button></div>
+ <div id="sw"><div id="struk">Belum ada struk.</div></div>
+</section>
+</main>
+<nav id="nav">
+ <button class="on" data-t="pel">👥<br>Pelanggan</button><button data-t="tag">🧾<br>Tagihan</button>
+ <button data-t="rek">📊<br>Rekap</button><button data-t="set">⚙️<br>Atur</button>
+</nav>
+<script>
+const $=i=>document.getElementById(i);
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const hariIni=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const bulanLalu=ym=>{let[y,m]=ym.split('-').map(Number);m--;if(m<1){m=12;y--}return y+'-'+String(m).padStart(2,'0')};
+const maxBulanPakai=()=>bulanLalu(hariIni().slice(0,7));
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Penyimpanan gagal')}}
+let S=Object.assign({kp:'',harga:0,beban:0,petugas:'',w:58,h:0,diskonOn:false,diskon:0,dendaOn:false,denda:0,dendaMode:'tetap',jt:20,progOn:false,tiers:[],nyata:'Terima kasih. Struk ini adalah bukti pembayaran yang sah, harap disimpan.'},ld('pm_set',{}));
+let P=ld('pm_pel',[]),B=ld('pm_bill',[]);
+let editPelId=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function bulanTxt(v){const[a,b]=v.split('-');return BLN[+b-1]+' '+a}
+function tgl(v){const[a,b,c]=v.split('-');return c+'/'+b+'/'+a}
+function setTglBayar(v=hariIni()){$('tt').value=v;$('ttd').value=tgl(v)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+function go(t){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id=='t-'+t));
+ if(t=='tag')isiTag();if(t=='rek'){isiFilter();listRek()}if(t=='pel')listPel()}
+function toggleTarifUI(){const isProg=$('starif').value==='progresif';
+ $('w-tetap').style.display=isProg?'none':'block';
+ $('w-progresif').style.display=isProg?'block':'none'}
+function bacaTier(){return [...document.querySelectorAll('.tr')].map(r=>{const i=r.querySelectorAll('input');return{dari:i[0].value,sampai:i[1].value,harga:i[2].value}})}
+function renderTier(T){$('tl').innerHTML=T.map((t,i)=>`<div class="row tr" style="align-items:end;margin-bottom:6px"><div><small>Dari (m³)</small><input type="number" min="0" step="any" value="${t.dari??''}"></div><div><small>Sampai (kosong = dst)</small><input type="number" min="0" step="any" value="${t.sampai??''}"></div><div><small>Harga/m³</small><input type="number" min="0" value="${t.harga??''}"></div><button class="s" style="flex:0 0 auto" onclick="delTier(${i})">✕</button></div>`).join('')||'<small>Belum ada tingkat</small>'}
+function addTier(){const T=bacaTier();T.push({dari:T.length?'':'0',sampai:'',harga:''});renderTier(T)}
+function delTier(i){const T=bacaTier();T.splice(i,1);renderTier(T)}
+function simpanSet(){const tiers=bacaTier().filter(t=>t.dari!==''&&!isNaN(+t.dari)&&+t.dari>=0).map(t=>({dari:+t.dari,sampai:t.sampai===''?null:+t.sampai,harga:+t.harga||0})).sort((a,b)=>a.dari-b.dari);
+ const po=$('starif').value==='progresif';if(po&&!tiers.length)return alert('Isi minimal satu tingkat tarif progresif atau pilih tarif tetap');
+ S={kp:$('skp').value.trim(),harga:+$('sh').value||0,beban:+$('sb').value||0,petugas:$('sp').value.trim(),nyata:$('sn').value.trim(),w:+$('sw1').value||58,h:+$('sh1').value||0,diskonOn:$('sdo').value=='1',diskon:+$('sd').value||0,dendaOn:$('sdno').value=='1',denda:+$('sdn').value||0,dendaMode:$('sdm').value,jt:Math.min(31,Math.max(1,+$('sjt').value||20)),progOn:po,tiers};
+ sv('pm_set',S);renderTier(S.tiers);alert('Pengaturan tersimpan')}
+function simpanPel(){const id=$('pid').value.trim(),n=$('pnama').value.trim(),a=+$('pawal').value;
+ if(!id||!n)return alert('ID dan nama wajib diisi');
+ if(editPelId!==null){
+  if(id!==editPelId&&P.some(p=>p.id==id))return alert('ID pelanggan sudah digunakan');
+  const x=P.find(p=>p.id==editPelId);
+  if(x){x.id=id;x.nama=n;x.awal=a}
+  editPelId=null;
+ }else{
+  if(P.some(p=>p.id==id))return alert('ID pelanggan sudah digunakan');
+  P.push({id,nama:n,awal:a});
+ }
+ sv('pm_pel',P);$('pid').value=$('pnama').value='';$('pawal').value=0;listPel()}
+function listPel(){const q=$('cari').value.toLowerCase();
+ $('lp').innerHTML=P.filter(p=>(p.id+p.nama).toLowerCase().includes(q)).map(p=>`<div class="it"><div><b>${esc(p.nama)}</b><br><small>ID ${esc(p.id)} · meter ${p.awal} m³</small></div><div><button class="s" onclick="editPel('${esc(p.id)}')">Ubah</button> <button class="s" onclick="hapusPel('${esc(p.id)}')">Hapus</button></div></div>`).join('')||'<small>Belum ada pelanggan</small>'}
+function editPel(id){const p=P.find(x=>x.id==id);if(!p)return;editPelId=p.id;$('pid').value=p.id;$('pnama').value=p.nama;$('pawal').value=p.awal;scrollTo(0,0)}
+function hapusPel(id){if(confirm('Hapus pelanggan?')){if(editPelId==id)editPelId=null;P=P.filter(p=>p.id!=id);sv('pm_pel',P);listPel()}}
+function isiSel(){const v=$('tp').value,q=$('tcari').value.trim().toLowerCase();
+ const L=P.filter(p=>!q||(p.id+' '+p.nama).toLowerCase().includes(q));
+ $('tp').innerHTML=L.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} - ${esc(p.nama)}</option>`).join('')||'<option value="">(tidak ditemukan)</option>';
+ if(L.some(p=>p.id==v))$('tp').value=v;
+ $('tcnt').textContent=q?L.length+' pelanggan ditemukan':'';hit()}
+function cekBulanPakai(){const maxB=maxBulanPakai();
+ $('tb').max=maxB;
+ if(!$('tb').value||$('tb').value>maxB)$('tb').value=maxB;
+ hit()}
+function isiTag(){isiSel();
+ const maxB=maxBulanPakai();
+ $('tb').max=maxB;
+ if(!$('tb').value||$('tb').value>maxB)$('tb').value=maxB;
+ setTglBayar();
+ if(!$('tpet').value)$('tpet').value=S.petugas;$('tdw').style.display=S.diskonOn?'block':'none';if($('td').value==='')$('td').value=S.diskon;$('tdnw').style.display=S.dendaOn?'block':'none';hit()}
+function biaya(pakai,dk){const T=S.progOn?S.tiers.slice().sort((a,b)=>a.dari-b.dari):null;
+ const vol=(x,t)=>{const lo=t.dari===0?0:t.dari-1,hi=t.sampai!=null?t.sampai:Infinity;return Math.max(0,Math.min(x,hi)-lo)};
+ const cost=x=>T.reduce((a,t)=>a+vol(x,t)*t.harga,0);
+ const d=S.diskonOn?Math.min(Math.max(dk||0,0),pakai):0;let gross,nd,rinci=[];
+ if(T){gross=cost(pakai);nd=gross-cost(pakai-d);T.forEach(t=>{const v=vol(pakai,t);if(v>0)rinci.push({lb:t.dari+'-'+(t.sampai!=null?t.sampai:'dst'),vol:v,harga:t.harga,sub:v*t.harga})})}
+ else{gross=pakai*S.harga;nd=d*S.harga;rinci=[{lb:'',vol:pakai,harga:S.harga,sub:gross}]}
+ return{gross,nd,net:gross-nd,disk:d,rinci}}
+let dnManual=0;
+function bulanTagih(v){let[y,m]=v.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')}
+function jatuhTempo(bulan){let[y,m]=bulan.split('-').map(Number);m++;if(m>12){m=1;y++}const last=new Date(y,m,0).getDate();return y+'-'+String(m).padStart(2,'0')+'-'+String(Math.min(S.jt||20,last)).padStart(2,'0')}
+function selisihHari(a,b){const p=x=>{const[y,m,d]=x.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((p(b)-p(a))/864e5)}
+function hitungDenda(bulan,tg){const o={nilai:0,ket:'',telat:0,jt:''};if(!bulan)return o;o.jt=jatuhTempo(bulan);if(!tg)return o;
+ const lt=selisihHari(o.jt,tg);o.telat=lt;if(!S.dendaOn||lt<=0)return o;const m=S.dendaMode||'tetap';
+ if(m=='hari'){o.nilai=lt*S.denda;o.ket='terlambat '+lt+' hari ('+lt+' hari x '+rp(S.denda)+')'}
+ else if(m=='bulan'){const n=Math.ceil(lt/30);o.nilai=n*S.denda;o.ket='terlambat '+lt+' hari ('+n+' bln x '+rp(S.denda)+')'}
+ else{o.nilai=S.denda;o.ket='terlambat '+lt+' hari'}
+ return o}
+function autoDenda(){const d=hitungDenda($('tb').value,$('tt').value);
+ if(!dnManual&&S.dendaOn)$('tdn').value=d.nilai;
+ $('tdinfo').textContent=S.dendaOn&&d.jt?'Jatuh tempo '+tgl(d.jt)+(d.telat>0?' · terlambat '+d.telat+' hari':' · belum lewat jatuh tempo')+(dnManual?' · denda diubah manual':''):''}
+function hitung(){const p=P.find(x=>x.id==$('tp').value);if(!p)return null;
+ const ak=parseFloat($('tk').value);const pakai=isNaN(ak)?null:ak-p.awal;
+ const bi=pakai==null||pakai<0?null:biaya(pakai,parseFloat($('td').value)||0);
+ const dn=S.dendaOn?Math.max(parseFloat($('tdn').value)||0,0):0;
+ return{p,ak,pakai,bi,dn,tot:S.beban+(bi?bi.net:0)+dn}}
+const lunas=b=>b.lunas!==false;
+function exist(){return B.find(b=>b.id==$('tp').value&&b.bulan==$('tb').value)}
+function hit(){$('tbi').textContent=$('tb').value?'Struk mencantumkan bulan penagihan: '+bulanTxt(bulanTagih($('tb').value)):'';autoDenda();const r=hitung();$('ta').value=r?r.p.awal:'';
+ const ex=exist(),bb=$('bsb'),bs=$('bss');
+ if(ex){bb.disabled=true;
+  if(lunas(ex)){bs.disabled=true;$('pv').innerHTML='<b>Tagihan bulan ini untuk pelanggan tersebut sudah dibayar.</b><br><small>Cetak ulang struk di menu Rekap. Jika ada yang salah, hapus datanya di Rekap lalu buat tagihan lagi.</small>'}
+  else{bs.disabled=false;$('pv').innerHTML='<b>Tagihan bulan ini sudah dibuat, status: belum bayar</b> ('+rp(ex.tot)+').<br><small>Tekan <b>Sudah Bayar</b> setelah pelanggan membayar, struk akan langsung terbuka. Jika ada yang salah, hapus datanya di Rekap lalu buat tagihan lagi.</small>'}
+  return}
+ bb.disabled=bs.disabled=false;
+ if(!r||!r.bi){$('pv').innerHTML='';return}const bi=r.bi;
+ $('pv').innerHTML=`Pemakaian: <b>${r.pakai} m³</b><br>`+bi.rinci.map(x=>`${x.lb?x.lb+': ':''}${x.vol} m³ × ${rp(x.harga)} = ${rp(x.sub)}<br>`).join('')+`Biaya pemakaian: ${rp(bi.gross)}<br>`+(bi.disk>0?`Diskon ${bi.disk} m³: -${rp(bi.nd)}<br>`:'')+`Biaya beban: ${rp(S.beban)}<br>`+(r.dn>0?`Denda: ${rp(r.dn)}<br>`:'')+`<span class="big">Jumlah: ${rp(r.tot)}</span>`}
+function klikSudahBayar(){setTglBayar();hit();simpanTag(true)}
+function tandaiLunas(ts,dari){const b=B.find(x=>x.ts==ts);if(!b)return;
+ const tg=hariIni();
+ if(dari=='tag')setTglBayar(tg);
+ let dn=b.denda||0,ket=b.dket||'';if(!b.dm&&S.dendaOn){const d=hitungDenda(b.bulan,tg);dn=d.nilai;ket=d.ket}
+ const tot=b.tot-(b.denda||0)+dn;
+ if(!confirm('Tandai tagihan '+b.nama+' (Penagihan '+bulanTxt(bulanTagih(b.bulan))+', Pemakaian '+bulanTxt(b.bulan)+') sebagai SUDAH BAYAR pada '+tgl(tg)+'?\nJumlah: '+rp(tot)+(dn>0?' (termasuk denda '+rp(dn)+')':'')))return;
+ b.denda=dn;b.dket=ket;b.tot=tot;b.jtd=S.dendaOn?jatuhTempo(b.bulan):(b.jtd||'');b.lunas=true;b.tgl=tg;sv('pm_bill',B);hit();kembali=dari;struk(b);go('struk')}
+function simpanTag(lns){const ex=exist();
+ if(ex){if(lunas(ex))return alert('Tagihan bulan ini sudah dibayar');if(!lns)return;return tandaiLunas(ex.ts,'tag')}
+ const r=hitung();if(!r)return alert('Pilih pelanggan');
+ if(r.pakai==null||r.pakai<0)return alert('Meter bulan ini harus diisi dan tidak boleh lebih kecil dari meter awal');
+ if(lns)setTglBayar();
+ if(!$('tb').value||(lns&&!$('tt').value))return alert('Isi bulan'+(lns?' dan tanggal pembayaran':''));
+ const bi=r.bi,b={id:r.p.id,nama:r.p.nama,bulan:$('tb').value,awal:r.p.awal,akhir:r.ak,pakai:r.pakai,harga:S.harga,beban:S.beban,gross:bi.gross,nd:bi.nd,disk:bi.disk,rinci:bi.rinci,denda:r.dn,jtd:S.dendaOn?jatuhTempo($('tb').value):'',dm:!!dnManual,dket:dnManual?'':hitungDenda($('tb').value,$('tt').value).ket,pem:bi.net,tot:r.tot,lunas:lns,tgl:lns?$('tt').value:'',petugas:$('tpet').value.trim(),kp:S.kp,ts:Date.now()};
+ B.push(b);r.p.awal=r.ak;sv('pm_bill',B);sv('pm_pel',P);$('tk').value='';$('td').value=S.diskon;dnManual=0;$('tdn').value='';hit();
+ if(lns){kembali='tag';struk(b);go('struk')}else alert('Tagihan tersimpan dengan status belum bayar. Tekan Sudah Bayar setelah pelanggan membayar.')}
+function struk(b){const kp=b.kp||S.kp||'KP SPAMS';
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="220" height="70"><text x="110" y="40" font-size="14" font-family="sans-serif" font-weight="bold" fill="#000" fill-opacity="0.09" text-anchor="middle" transform="rotate(-20 110 35)">${esc(kp.toUpperCase())}</text></svg>`;
+ const e=$('struk');e.style.width=S.w+'mm';if(S.h>0)e.style.minHeight=S.h+'mm';
+ e.style.backgroundImage=`url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+ LB=b;const R=(l,v,n)=>`<tr><td>${l}</td><td class="c">:</td><td${n?' class="nw"':''}>${v}</td></tr>`;
+ const kt=(b.rinci&&b.rinci.length?b.rinci:[{lb:'',vol:b.pakai,harga:b.harga}]);
+ const rl=kt.map(r=>`${r.lb?r.lb+': ':''}${r.vol} m³ x ${Math.round(r.harga).toLocaleString('id-ID')}`).join('<br>');
+ const dnr=b.denda>0?`<tr><td colspan="2">Denda${b.dket?`<div class="ket">${esc(b.dket)}</div>`:''}</td><td class="r">${rp(b.denda)}</td></tr>`:'';const ds=b.disk>0?`<tr><td colspan="2">Diskon ${b.disk} m³</td><td class="r">-${rp(b.nd)}</td></tr>`:'';
+ e.innerHTML=`<h3>${esc(kp)}</h3><div class="sub">BUKTI PEMBAYARAN AIR PAMSIMAS</div><hr><table>
+ ${R('ID Pel',esc(b.id))}${R('Nama',esc(b.nama))}${R('Bulan',bulanTxt(bulanTagih(b.bulan)),1)}${R('Tgl Bayar',tgl(b.tgl),1)}${b.jtd?R('Jth Tempo',tgl(b.jtd),1):''}
+ ${R('Meter',b.awal+' - '+b.akhir,1)}${R('Pemakaian',b.pakai+' m³',1)}</table><hr><table>
+ <tr><td colspan="2">Biaya Beban</td><td class="r">${rp(b.beban)}</td></tr><tr><td colspan="2">Biaya Pemakaian<div class="ket">${rl}</div></td><td class="r">${rp(b.gross!=null?b.gross:b.pem)}</td></tr>${ds}${dnr}
+ <tr class="tt"><td colspan="2">JUMLAH</td><td class="r">${rp(b.tot)}</td></tr>
+ <tr class="sp"><td colspan="3"></td></tr></table><table>${R('Petugas',esc(b.petugas))}</table><hr>
+ <div class="ft">${esc(S.nyata||'Struk ini merupakan bukti pembayaran yang sah')}</div>`}
+let LB=null;
+function escpos(b){const w=S.w,C=w>=72?48:w<50?24:32,kp=(b.kp||S.kp||'KP SPAMS').toUpperCase();
+ const asc=t=>String(t).normalize('NFKD').replace(/[^\x20-\x7e]/g,'');
+ const num=n=>Math.round(n).toLocaleString('id-ID');const rpA=n=>'Rp '+num(n);
+ const lr=(l,r)=>{l=asc(l);r=asc(r);return l+' '.repeat(Math.max(1,C-l.length-r.length))+r};
+ const kv=(k,v)=>asc(k.padEnd(10)+': '+v);const ln='-'.repeat(C);
+ const wrap=t=>{t=asc(t);let o=[];while(t.length>C){o.push(t.slice(0,C));t=t.slice(C)}o.push(t);return o};
+ const ctr=t=>wrap(t).map(x=>' '.repeat(Math.floor((C-x.length)/2))+x);
+ const rinL=(b.rinci&&b.rinci.length?b.rinci:[{lb:'',vol:b.pakai,harga:b.harga}]).map(r=>asc('  '+(r.lb?r.lb+': ':'')+r.vol+' m3 x '+num(r.harga)));const denL=b.denda>0?[lr('Denda',rpA(b.denda)),...(b.dket?wrap('  '+b.dket):[])]:[];const disL=b.disk>0?[lr('Diskon '+b.disk+' m3','-'+rpA(b.nd))]:[];
+ const L=[...ctr(kp),...ctr('BUKTI PEMBAYARAN AIR PAMSIMAS'),ln,kv('ID Pel',b.id),kv('Nama',b.nama),kv('Bulan',bulanTxt(bulanTagih(b.bulan))),kv('Tgl Bayar',tgl(b.tgl)),...(b.jtd?[kv('Jth Tempo',tgl(b.jtd))]:[]),kv('Meter',b.awal+' - '+b.akhir),kv('Pemakaian',b.pakai+' m3'),ln,lr('Biaya Beban',rpA(b.beban)),lr('Biaya Pemakaian',rpA(b.gross!=null?b.gross:b.pem)),...rinL,...disL,...denL,lr('JUMLAH',rpA(b.tot)),'',kv('Petugas',b.petugas),ln,...ctr(S.nyata||'Struk ini merupakan bukti pembayaran yang sah')];
+ return new TextEncoder().encode('\x1b@'+L.join('\n')+'\n\n\n\n')}
+async function cetakBT(){if(!LB)return alert('Belum ada struk');
+ if(!navigator.bluetooth)return alert('Browser ini tidak mendukung Bluetooth langsung. Gunakan Chrome Android dan buka aplikasi lewat alamat https, atau pakai tombol Cetak biasa.');
+ try{const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['000018f0-0000-1000-8000-00805f9b34fb','49535343-fe7d-4ae5-8fa9-9fafd205e455',0xff00,0xffe0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2']});
+  const g=await d.gatt.connect();let ch=null;
+  for(const sv of await g.getPrimaryServices()){for(const c of await sv.getCharacteristics()){if(c.properties.write||c.properties.writeWithoutResponse){ch=c;break}}if(ch)break}
+  if(!ch)throw new Error('Karakteristik tulis printer tidak ditemukan');
+  const data=escpos(LB);for(let i=0;i<data.length;i+=100){const p=data.slice(i,i+100);ch.properties.writeWithoutResponse?await ch.writeValueWithoutResponse(p):await ch.writeValue(p);await new Promise(r=>setTimeout(r,40))}
+  g.disconnect()}catch(e){alert('Gagal mencetak via Bluetooth: '+e.message)}}
+function cetak(){let st=$('ps');if(!st){st=document.createElement('style');st.id='ps';document.head.appendChild(st)}
+ st.textContent=`@page{size:${S.w}mm ${S.h>0?S.h+'mm':'auto'};margin:2mm}`;window.print()}
+let FINIT=0,kembali='rek';
+function isiFilter(){const now=hariIni().slice(0,7);
+ const ys=[...new Set([now.slice(0,4),...B.map(b=>bulanTagih(b.bulan).slice(0,4))])].sort().reverse();
+ const cur=FINIT?$('fth').value:now.slice(0,4);
+ $('fth').innerHTML='<option value="">Semua tahun</option>'+ys.map(y=>`<option>${y}</option>`).join('');$('fth').value=cur;
+ if(!FINIT){$('fbl').value=now.slice(5);FINIT=1}}
+function periode(){const bl=$('fbl').value,th=$('fth').value;
+ return{txt:(bl?BLN[+bl-1]+' ':'')+(th||(bl?'(semua tahun)':'Semua periode')),file:(th||'semua')+(bl?'-'+bl:'')}}
+function filt(){const bl=$('fbl').value,th=$('fth').value;const st=$('fst').value;return B.filter(b=>{const bt=bulanTagih(b.bulan);return(!bl||bt.slice(5)==bl)&&(!th||bt.slice(0,4)==th)&&(!st||(lunas(b)?'1':'0')==st)})}
+const dendaBerjalan=b=>lunas(b)||b.dm||!S.dendaOn?(b.denda||0):hitungDenda(b.bulan,hariIni()).nilai;
+const tagih=b=>lunas(b)?b.tot:b.tot-(b.denda||0)+dendaBerjalan(b);
+const jml=L=>L.reduce((a,b)=>a+tagih(b),0);
+function listRek(){const L=filt(),A=L.filter(lunas),N=L.filter(b=>!lunas(b));
+ $('rs').innerHTML=`<b>${L.length}</b> tagihan · Total <span class="big">${rp(jml(L))}</span><br>✔ Sudah bayar: <b>${A.length}</b> (${rp(jml(A))})<br>⏳ Belum bayar: <b>${N.length}</b> (${rp(jml(N))})`;
+ $('lr').innerHTML=L.slice().reverse().map(b=>`<div class="it"><div><b>${esc(b.nama)}</b> <small>(${esc(b.id)})</small><br><small>Penagihan ${bulanTxt(bulanTagih(b.bulan))} (Pemakaian ${bulanTxt(b.bulan)}) · ${b.pakai} m³ · ${rp(tagih(b))}${dendaBerjalan(b)>0?' (termasuk denda '+rp(dendaBerjalan(b))+(lunas(b)?'':' berjalan')+')':''}</small><br><small style="color:${lunas(b)?'#1a7f37':'#c2410c'};font-weight:700">${lunas(b)?'✔ Sudah bayar'+(b.tgl?' · '+tgl(b.tgl):''):'⏳ Belum bayar'}</small></div><div>${lunas(b)?`<button class="s" onclick="lihat(${b.ts})">🖨️ Cetak</button>`:`<button class="s" onclick="tandaiLunas(${b.ts},'rek')">✔ Sudah Bayar</button>`} <button class="s" onclick="hapusB(${b.ts})">✕</button></div></div>`).join('')}
+function lihat(ts){const b=B.find(x=>x.ts==ts);if(!b)return;if(!lunas(b))return alert('Struk hanya bisa dicetak setelah ditandai sudah bayar');kembali='rek';struk(b);go('struk')}
+function hapusB(ts){const b=B.find(x=>x.ts==ts);if(!b)return;
+ if(B.some(x=>x.id==b.id&&x.ts>b.ts))return alert('Ini bukan tagihan terbaru pelanggan tersebut. Hapus dulu tagihan yang lebih baru.');
+ if(!confirm('Hapus tagihan '+b.nama+' (Penagihan '+bulanTxt(bulanTagih(b.bulan))+', Pemakaian '+bulanTxt(b.bulan)+')? Meter awal pelanggan dikembalikan ke '+b.awal+' dan tagihan bisa dibuat ulang.'))return;
+ const p=P.find(x=>x.id==b.id);if(p)p.awal=b.awal;
+ B=B.filter(x=>x.ts!=ts);sv('pm_bill',B);sv('pm_pel',P);listRek()}
+function ekspor(){const L=filt();if(!L.length)return alert('Tidak ada data');
+ const H=['No','ID Pelanggan','Nama','Bulan Penagihan','Bulan Pemakaian','Meter Awal','Meter Akhir','Pemakaian (m3)','Harga/m3','Biaya Beban','Biaya Pemakaian','Diskon (m3)','Nilai Diskon','Denda','Jumlah Tagihan','Status','Tgl Pembayaran','Petugas'];
+ const c=(v,n)=>`<Cell><Data ss:Type="${n?'Number':'String'}">${esc(v)}</Data></Cell>`;
+ let x=`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Rekap"><Table>`;
+ x+=`<Row>${c((S.kp||'KP SPAMS')+' - REKAP PEMBAYARAN AIR PAMSIMAS - PERIODE PENAGIHAN: '+periode().txt)}</Row><Row>${H.map(h=>c(h)).join('')}</Row>`;
+ L.forEach((b,i)=>{x+=`<Row>${c(i+1,1)+c(b.id)+c(b.nama)+c(bulanTxt(bulanTagih(b.bulan)))+c(bulanTxt(b.bulan))+c(b.awal,1)+c(b.akhir,1)+c(b.pakai,1)+c(b.harga,1)+c(b.beban,1)+c(b.pem,1)+c(b.disk||0,1)+c(b.nd||0,1)+c(dendaBerjalan(b),1)+c(tagih(b),1)+c(lunas(b)?'Sudah bayar':'Belum bayar')+c(b.tgl?tgl(b.tgl):'')+c(b.petugas)}</Row>`});
+ const tr=(l,v)=>`<Row>${c('').repeat(14)+c(l)+c(v,1)}</Row>`;
+ x+=tr('TOTAL',jml(L))+tr('SUDAH BAYAR',jml(L.filter(lunas)))+tr('BELUM BAYAR',jml(L.filter(b=>!lunas(b))))+`</Table></Worksheet></Workbook>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:'application/vnd.ms-excel'}));
+ a.download='Rekap_Pamsimas_'+periode().file+'.xls';document.body.appendChild(a);a.click();a.remove()}
+$('skp').value=S.kp;$('starif').value=S.progOn?'progresif':'tetap';toggleTarifUI();$('sh').value=S.harga;$('sb').value=S.beban;$('sp').value=S.petugas;$('sn').value=S.nyata;$('sw1').value=S.w;$('sh1').value=S.h;$('sdo').value=S.diskonOn?'1':'0';$('sd').value=S.diskon;$('sdno').value=S.dendaOn?'1':'0';$('sdn').value=S.denda;$('sdm').value=S.dendaMode;$('sjt').value=S.jt;renderTier(S.tiers);listPel();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script></body></html>
